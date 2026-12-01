@@ -104,9 +104,11 @@ public class Activity {
     }
 
     // 清單中顯示的簡短資訊
-    public void displaySummary() {
+    public void displaySummary(boolean chosen) {
 
-        System.out.println(
+        //[觀念] 用了三元運算子
+
+        System.out.println(" " + (chosen ? ">" : " ") + " " + 
             activityId + " | " + title
             + " | 主辦：" + organizer.getName()
             + " | 剩餘名額：" + getRemainingSeats()
