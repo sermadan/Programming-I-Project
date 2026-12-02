@@ -20,7 +20,7 @@ public class ActivityService {
         return activities.get(index);
     }
 
-    // 取得目前游標選中的活動
+    // Get the activity selected by the cursor.
     public Activity getSelectedActivity() {
         if (activities.isEmpty()) {
             return null;
@@ -29,7 +29,7 @@ public class ActivityService {
         return activities.get(chosen);
     }
 
-    // 重設游標回到第一筆
+    // Reset the cursor to the first activity.
     public void resetCursor() {
         chosen = 0;
     }
@@ -52,10 +52,10 @@ public class ActivityService {
     }
 
     public void displayAll() {
-        System.out.println("\n【所有活動】");
+        System.out.println("\n[All activities]");
 
         if (activities.isEmpty()) {
-            System.out.println("目前沒有活動。");
+            System.out.println("No activities are currently available.");
             return;
         }
 
@@ -77,10 +77,10 @@ public class ActivityService {
     }
 
     public void searchByKeyword(String keyword) {
-        System.out.println("\n【活動名稱搜尋結果】");
+        System.out.println("\n[Activity title search results]");
         boolean found = false;
 
-        //[觀念] 用了For each loop
+        //Concept: enhanced for loop.
 
         for (Activity activity : activities) {
             if (activity.getTitle().contains(keyword)) {
@@ -90,12 +90,12 @@ public class ActivityService {
         }
 
         if (!found) {
-            System.out.println("找不到符合的活動。");
+            System.out.println("No matching activities found.");
         }
     }
 
     public void searchByClub(String clubId) {
-        System.out.println("\n【社團活動清單】");
+        System.out.println("\n[Club activities]");
         boolean found = false;
 
         for (Activity activity : activities) {
@@ -106,12 +106,12 @@ public class ActivityService {
         }
 
         if (!found) {
-            System.out.println("此社團目前沒有活動。");
+            System.out.println("This club has no activities at present.");
         }
     }
 
     public void displayStudentActivities(Student student) {
-        System.out.println("\n【" + student.getName() + "已報名的活動】");
+        System.out.println("\n[" + student.getName() + "'s registered activities]");
         boolean found = false;
 
         for (Activity activity : activities) {
@@ -122,7 +122,7 @@ public class ActivityService {
         }
 
         if (!found) {
-            System.out.println("目前沒有報名任何活動。");
+            System.out.println("No activities registered yet.");
         }
     }
 }

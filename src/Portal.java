@@ -5,12 +5,12 @@ import java.util.Scanner;
 
 public class Portal {
 
-    // 1. 選單層級（矩陣的 Row）
-    private static final int LAYER_MAIN = 0;    // 第 0 層：主選單
-    private static final int LAYER_LIST = 1;    // 第 1 層：活動列表選擇層
-    private static final int LAYER_ACTION = 2;  // 第 2 層：單一活動操作層
+    // 1. Menu layers (matrix rows).
+    private static final int LAYER_MAIN = 0;    // Layer 0: main menu.
+    private static final int LAYER_LIST = 1;    // Layer 1: activity selection.
+    private static final int LAYER_ACTION = 2;  // Layer 2: actions for the selected activity.
 
-    // 2. 動作代號（矩陣內存放的數值，0 代表無效選項）
+    // 2. Action codes stored in the matrix; 0 means an invalid option.
     private static final int ACT_INVALID = 0;
     private static final int ACT_EXIT = 1;
     private static final int ACT_GOTO_LIST = 2;
@@ -31,13 +31,13 @@ public class Portal {
     private static final int ACT_VIEW_STUDENTS = 24;
     private static final int ACT_BACK_LIST = 25;
 
-    // 3. 系統狀態變數
+    // 3. System state variables.
     private static int currentLayer = LAYER_MAIN;
     private static boolean running = true;
     private static Student currentStudent;
     private static Activity selectedActivity = null;
 
-    public static void main(String[] args) throws IOException, InterruptedException {
+    public static void main(String[] args)  {
         Scanner scanner = new Scanner(System.in);
         ArrayList<Club> clubs = new ArrayList<>();
         ArrayList<Student> students = new ArrayList<>();
@@ -45,12 +45,12 @@ public class Portal {
 
         try {
             loadData(clubs, students, service);
-            System.out.println("資料載入成功！");
-            System.out.println("社團數：" + clubs.size());
-            System.out.println("學生數：" + students.size());
+            System.out.println("Data loaded successfully!");
+            System.out.println("Clubs: " + clubs.size());
+            System.out.println("Students: " + students.size());
             pause(scanner);
         } catch (IOException | IllegalArgumentException e) {
-            System.out.println("資料載入失敗：" + e.getMessage());
+            System.out.println("Failed to load data: " + e.getMessage());
             scanner.close();
             return;
         }
@@ -58,11 +58,11 @@ public class Portal {
         currentStudent = students.get(0);
 
         // ==========================================
-        // 建立指令矩陣：actionMatrix[目前層級][輸入的數字]
+        // Build the action matrix: actionMatrix[current layer][input number].
         // ==========================================
         int[][] actionMatrix = new int[3][10];
 
-        // 第 0 層：主選單按鍵對應
+        // Layer 0: main menu key mappings.
         actionMatrix[LAYER_MAIN][1] = ACT_GOTO_LIST;
         actionMatrix[LAYER_MAIN][2] = ACT_SEARCH_KEYWORD;
         actionMatrix[LAYER_MAIN][3] = ACT_SEARCH_CLUB;
@@ -71,13 +71,13 @@ public class Portal {
         actionMatrix[LAYER_MAIN][6] = ACT_PUBLISH;
         actionMatrix[LAYER_MAIN][0] = ACT_EXIT;
 
-        // 第 1 層：活動列表層按鍵對應（共用 1, 2, 3, 0）
+        // Layer 1: activity list key mappings (1, 2, 3, 0).
         actionMatrix[LAYER_LIST][1] = ACT_PREV_ITEM;
         actionMatrix[LAYER_LIST][2] = ACT_NEXT_ITEM;
         actionMatrix[LAYER_LIST][3] = ACT_CONFIRM_ITEM;
         actionMatrix[LAYER_LIST][0] = ACT_BACK_MAIN;
 
-        // 第 2 層：單一活動操作層按鍵對應（同樣共用 1, 2, 3, 4, 0）
+        // Layer 2: activity action key mappings (1, 2, 3, 4, 0).
         actionMatrix[LAYER_ACTION][1] = ACT_VIEW_DETAIL;
         actionMatrix[LAYER_ACTION][2] = ACT_REGISTER;
         actionMatrix[LAYER_ACTION][3] = ACT_CANCEL;
@@ -85,80 +85,80 @@ public class Portal {
         actionMatrix[LAYER_ACTION][0] = ACT_BACK_LIST;
 
         // ==========================================
-        // 主迴圈
+        // Main loop.
         // ==========================================
         while (running) {
-            clear(); // 每次重繪選單前才清畫面
+            clear(); // Separate each menu before displaying it.
             showMenu(service);
 
-            int choice = readInt(scanner, "請輸入選項：");
+            int choice = readInt(scanner, "Enter an option: ");
 
-            // 查矩陣取得對應動作
+            // Look up the corresponding action in the matrix.
             int action = ACT_INVALID;
             if (choice >= 0 && choice < actionMatrix[currentLayer].length) {
                 action = actionMatrix[currentLayer][choice];
             }
 
-            // 執行該動作
+            // Execute the action.
             executeAction(action, scanner, clubs, students, service);
         }
 
         scanner.close();
     }
 
-    // 依目前層級顯示對應選單
+    // Display the menu for the current layer.
     private static void showMenu(ActivityService service) {
         if (currentLayer == LAYER_MAIN) {
-            System.out.println("=== 校園社團活動資訊與報名平台 [主選單] ===");
-            System.out.println("目前學生：" + currentStudent.getName() + "（" + currentStudent.getStudentId() + "）");
-            System.out.println("1. 瀏覽與選擇活動（進入活動列表）");
-            System.out.println("2. 依活動名稱搜尋");
-            System.out.println("3. 依社團搜尋");
-            System.out.println("4. 查看自己已報名的活動");
-            System.out.println("5. 切換學生");
-            System.out.println("6. 發布活動");
-            System.out.println("0. 離開系統");
+            System.out.println("=== Campus Club Activities and Registration Platform [Main Menu] ===");
+            System.out.println("Current student: " + currentStudent.getName() + " (" + currentStudent.getStudentId() + ")");
+            System.out.println("1. Browse and select activities (open activity list)");
+            System.out.println("2. Search by activity title");
+            System.out.println("3. Search by club");
+            System.out.println("4. View my registrations");
+            System.out.println("5. Switch student");
+            System.out.println("6. Publish an activity");
+            System.out.println("0. Exit");
 
         } else if (currentLayer == LAYER_LIST) {
             service.displayAll();
-            System.out.println("\n=== [活動選擇層] ===");
-            System.out.println("1. 上一個活動");
-            System.out.println("2. 下一個活動");
-            System.out.println("3. 確認選定此活動（進入操作選單）");
-            System.out.println("0. 返回主選單");
+            System.out.println("\n=== [Activity Selection] ===");
+            System.out.println("1. Previous activity");
+            System.out.println("2. Next activity");
+            System.out.println("3. Confirm selection (open activity actions)");
+            System.out.println("0. Back to main menu");
 
         } else if (currentLayer == LAYER_ACTION) {
-            System.out.println("=== [活動操作層] ===");
-            System.out.println("目前學生：" + currentStudent.getName() + "（" + currentStudent.getStudentId() + "）");
-            System.out.println("已選活動：【" + selectedActivity.getTitle() + "】");
-            System.out.println("1. 查看活動詳細資訊");
-            System.out.println("2. 報名此活動");
-            System.out.println("3. 取消報名此活動");
-            System.out.println("4. 查看此活動報名名單");
-            System.out.println("0. 返回活動列表");
+            System.out.println("=== [Activity Actions] ===");
+            System.out.println("Current student: " + currentStudent.getName() + " (" + currentStudent.getStudentId() + ")");
+            System.out.println("Selected activity: [" + selectedActivity.getTitle() + "]");
+            System.out.println("1. View activity details");
+            System.out.println("2. Register for this activity");
+            System.out.println("3. Cancel registration for this activity");
+            System.out.println("4. View registered students");
+            System.out.println("0. Back to activity list");
         }
     }
 
-    // 執行動作（純顯示資訊的動作會呼叫 pause 停住畫面）
+    // Execute an action; information displays call pause to wait for input.
     private static void executeAction(
             int action,
             Scanner scanner,
             ArrayList<Club> clubs,
             ArrayList<Student> students,
-            ActivityService service) throws IOException, InterruptedException {
+            ActivityService service)  {
 
         if (action == ACT_INVALID) {
-            System.out.println("無效選項，請重新輸入。");
+            System.out.println("Invalid option. Please try again.");
             pause(scanner);
             return;
         }
 
-        // --- 第 0 層動作 ---
+        // --- Layer 0 actions ---
         if (action == ACT_EXIT) {
             running = false;
         } else if (action == ACT_GOTO_LIST) {
             if (service.getActivityCount() == 0) {
-                System.out.println("目前沒有任何活動。");
+                System.out.println("No activities are currently available.");
                 pause(scanner);
             } else {
                 service.resetCursor();
@@ -166,7 +166,7 @@ public class Portal {
             }
         } else if (action == ACT_SEARCH_KEYWORD) {
             clear();
-            String keyword = readText(scanner, "請輸入活動名稱關鍵字：");
+            String keyword = readText(scanner, "Enter a keyword from the activity title: ");
             service.searchByKeyword(keyword);
             pause(scanner);
         } else if (action == ACT_SEARCH_CLUB) {
@@ -185,7 +185,7 @@ public class Portal {
             Student selected = selectStudent(scanner, students);
             if (selected != null) {
                 currentStudent = selected;
-                System.out.println("已切換為：" + currentStudent.getName());
+                System.out.println("Switched to: " + currentStudent.getName());
             }
             pause(scanner);
         } else if (action == ACT_PUBLISH) {
@@ -193,7 +193,7 @@ public class Portal {
             publishActivity(scanner, clubs, service);
             pause(scanner);
 
-        // --- 第 1 層動作（導航操作不暫停，保持流暢）---
+        // --- Layer 1 actions (navigation does not pause)---
         } else if (action == ACT_PREV_ITEM) {
             service.up();
         } else if (action == ACT_NEXT_ITEM) {
@@ -206,7 +206,7 @@ public class Portal {
         } else if (action == ACT_BACK_MAIN) {
             currentLayer = LAYER_MAIN;
 
-        // --- 第 2 層動作 ---
+        // --- Layer 2 actions ---
         } else if (action == ACT_VIEW_DETAIL) {
             clear();
             selectedActivity.displayInfo();
@@ -227,13 +227,13 @@ public class Portal {
         }
     }
 
-    // 暫停畫面，等待使用者按 Enter 鍵
+    // Pause until the user presses Enter.
     private static void pause(Scanner scanner) {
-        System.out.print("\n按 Enter 鍵繼續......");
+        System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
     }
 
-    // 讀取整數，並清除該行剩餘內容及換行
+    // Read an integer and consume the rest of the line, including the newline.
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -242,12 +242,12 @@ public class Portal {
                 scanner.nextLine();
                 return number;
             }
-            System.out.println("請輸入整數。");
+            System.out.println("Please enter an integer.");
             scanner.nextLine();
         }
     }
 
-    // 讀取一整行文字，不接受空白輸入
+    // Read a full line of text and reject blank input.
     private static String readText(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -255,37 +255,37 @@ public class Portal {
             if (!text.isEmpty()) {
                 return text;
             }
-            System.out.println("輸入不可空白。");
+            System.out.println("Input cannot be blank.");
         }
     }
 
     private static Club selectClub(Scanner scanner, ArrayList<Club> clubs) {
-        System.out.println("【社團清單】");
+        System.out.println("[Club list]");
         for (Club club : clubs) {
-            System.out.println(club.getClubId() + "：" + club.getName());
+            System.out.println(club.getClubId() + ": " + club.getName());
         }
-        String clubId = readText(scanner, "請輸入社團編號：");
+        String clubId = readText(scanner, "Enter a club ID: ");
         for (Club club : clubs) {
             if (club.getClubId().equals(clubId)) {
                 return club;
             }
         }
-        System.out.println("找不到此社團。");
+        System.out.println("Club not found.");
         return null;
     }
 
     private static Student selectStudent(Scanner scanner, ArrayList<Student> students) {
-        System.out.println("【學生清單】");
+        System.out.println("[Student list]");
         for (Student student : students) {
-            System.out.println(student.getStudentId() + "：" + student.getName());
+            System.out.println(student.getStudentId() + ": " + student.getName());
         }
-        String studentId = readText(scanner, "請輸入學號：");
+        String studentId = readText(scanner, "Enter a student ID: ");
         for (Student student : students) {
             if (student.getStudentId().equals(studentId)) {
                 return student;
             }
         }
-        System.out.println("找不到此學生，保留原本身分。");
+        System.out.println("Student not found. The current student remains unchanged.");
         return null;
     }
 
@@ -297,20 +297,20 @@ public class Portal {
         if (organizer == null) {
             return;
         }
-        String activityId = readText(scanner, "新活動編號：");
+        String activityId = readText(scanner, "New activity ID: ");
         if (service.findById(activityId) != null) {
-            System.out.println("發布失敗：活動編號已存在。");
+            System.out.println("Failed to publish: the activity ID already exists.");
             return;
         }
-        String title = readText(scanner, "活動名稱：");
-        String dateTime = readText(scanner, "活動時間：");
-        String location = readText(scanner, "活動地點：");
-        String description = readText(scanner, "活動介紹：");
+        String title = readText(scanner, "Activity title: ");
+        String dateTime = readText(scanner, "Activity date and time: ");
+        String location = readText(scanner, "Activity location: ");
+        String description = readText(scanner, "Activity description: ");
 
-        int capacity = readInt(scanner, "報名人數上限：");
+        int capacity = readInt(scanner, "Registration capacity: ");
         while (capacity <= 0) {
-            System.out.println("名額必須大於 0。");
-            capacity = readInt(scanner, "請重新輸入人數上限：");
+            System.out.println("Capacity must be greater than 0.");
+            capacity = readInt(scanner, "Enter the capacity again: ");
         }
 
         Activity activity = new Activity(
@@ -318,20 +318,20 @@ public class Portal {
         );
 
         if (service.addActivity(activity)) {
-            System.out.println("活動發布成功！");
+            System.out.println("Activity published successfully!");
         } else {
-            System.out.println("發布失敗：活動編號已存在。");
+            System.out.println("Failed to publish: the activity ID already exists.");
         }
     }
 
-    // 讀取三個資料檔，建立物件
+    // Read the three data files and create objects.
     private static void loadData(
             ArrayList<Club> clubs,
             ArrayList<Student> students,
             ActivityService service) throws IOException {
         for (String[] data : readRows("data/clubs.txt", 2)) {
             if (findClubById(clubs, data[0]) != null) {
-                throw new IllegalArgumentException("clubs.txt 社團編號重複：" + data[0]);
+                throw new IllegalArgumentException("clubs.txt contains a duplicate club ID: " + data[0]);
             }
             clubs.add(new Club(data[0], data[1]));
         }
@@ -339,44 +339,45 @@ public class Portal {
         for (String[] data : readRows("data/students.txt", 2)) {
             for (Student student : students) {
                 if (student.getStudentId().equals(data[0])) {
-                    throw new IllegalArgumentException("students.txt 學號重複：" + data[0]);
+                    throw new IllegalArgumentException("students.txt contains a duplicate student ID: " + data[0]);
                 }
             }
             students.add(new Student(data[0], data[1]));
         }
 
         if (clubs.isEmpty() || students.isEmpty()) {
-            throw new IllegalArgumentException("至少需要一個社團和一位學生。");
+            throw new IllegalArgumentException("At least one club and one student are required.");
         }
 
         for (String[] data : readRows("data/activities.txt", 7)) {
             Club organizer = findClubById(clubs, data[2]);
             if (organizer == null) {
-                throw new IllegalArgumentException("活動 " + data[0] + " 的主辦社團不存在：" + data[2]);
+                throw new IllegalArgumentException("Activity " + data[0] + " has an unknown organizer club ID: " + data[2]);
             }
             int capacity;
             try {
                 capacity = Integer.parseInt(data[6]);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("活動 " + data[0] + " 的名額必須是整數。");
+                throw new IllegalArgumentException("Activity " + data[0] + " must have an integer capacity.");
             }
             if (capacity <= 0) {
-                throw new IllegalArgumentException("活動 " + data[0] + " 的名額必須大於 0。");
+                throw new IllegalArgumentException("Activity " + data[0] + " must have a capacity greater than 0.");
             }
             Activity activity = new Activity(
                 data[0], data[1], organizer, data[3], data[4], data[5], capacity
             );
             if (!service.addActivity(activity)) {
-                throw new IllegalArgumentException("activities.txt 活動編號重複：" + data[0]);
+                throw new IllegalArgumentException("activities.txt contains a duplicate activity ID: " + data[0]);
             }
         }
     }
 
-    private static void clear() throws IOException, InterruptedException {
-        new ProcessBuilder("powershell", "-Command", "Clear-Host").inheritIO().start().waitFor();
+    private static void clear()  {
+        // Use a separator in Eclipse and terminals on any operating system.
+        System.out.println("\n============================================================\n");
     }
 
-    // 依社團編號找出原本的 Club 物件
+    // Find the existing Club object by club ID.
     private static Club findClubById(ArrayList<Club> clubs, String clubId) {
         for (Club club : clubs) {
             if (club.getClubId().equals(clubId)) {
@@ -386,13 +387,13 @@ public class Portal {
         return null;
     }
 
-    // 讀取 UTF-8 檔案，依 | 分割欄位
+    // Read a UTF-8 file and split each row into fields using |.
     private static ArrayList<String[]> readRows(
             String path, int expectedColumns) throws IOException {
         ArrayList<String[]> rows = new ArrayList<>();
         File file = new File(path);
         if (!file.isFile()) {
-            throw new IOException("找不到檔案：" + file.getAbsolutePath());
+            throw new IOException("File not found: " + file.getAbsolutePath());
         }
         try (Scanner fileScanner = new Scanner(file, "UTF-8")) {
             int lineNumber = 0;
@@ -409,14 +410,14 @@ public class Portal {
                 String[] data = line.split("\\|", -1);
                 if (data.length != expectedColumns) {
                     throw new IllegalArgumentException(
-                        path + " 第 " + lineNumber + " 行應有 " + expectedColumns + " 個欄位。"
+                        path + " at line " + lineNumber + " must contain " + expectedColumns + " fields."
                     );
                 }
                 for (int i = 0; i < data.length; i++) {
                     data[i] = data[i].trim();
                     if (data[i].isEmpty()) {
                         throw new IllegalArgumentException(
-                            path + " 第 " + lineNumber + " 行有空白欄位，尚未確定的資料請填「待公告」。"
+                            path + " at line " + lineNumber + " contains a blank field. Use 'TBA' for details not yet available."
                         );
                     }
                 }

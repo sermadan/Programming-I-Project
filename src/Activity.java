@@ -12,22 +12,22 @@ public class Activity {
 
     private ArrayList<Student> registeredStudents;
 
-    // 簡易建構子：時間與地點尚未確定時使用
+    // Convenience constructor for activities whose time and location are not yet available.
     public Activity(String activityId, String title,
                     Club organizer, int capacity) {
 
         this(activityId, title, organizer,
-             "待公告", "待公告", "暫無介紹", capacity);
+             "TBA", "TBA", "No description available", capacity);
     }
 
-    // 完整建構子
+    // Full constructor
     public Activity(String activityId, String title,
                     Club organizer, String dateTime,
                     String location, String description,
                     int capacity) {
 
         if (capacity <= 0) {
-            throw new IllegalArgumentException("名額必須大於 0");
+            throw new IllegalArgumentException("Capacity must be greater than 0");
         }
 
         this.activityId = activityId;
@@ -73,16 +73,16 @@ public class Activity {
     public String register(Student student) {
 
         if (isRegistered(student)) {
-            return "報名失敗：你已經報名這場活動。";
+            return "Registration failed: you are already registered for this activity.";
         }
 
         if (registeredStudents.size() >= capacity) {
-            return "報名失敗：活動已額滿。";
+            return "Registration failed: this activity is full.";
         }
 
         registeredStudents.add(student);
 
-        return "報名成功：" + title;
+        return "Registration successful: " + title;
     }
 
     public String cancel(Student student) {
@@ -96,54 +96,54 @@ public class Activity {
 
                 registeredStudents.remove(i);
 
-                return "取消成功：" + title;
+                return "Cancellation successful: " + title;
             }
         }
 
-        return "取消失敗：你尚未報名這場活動。";
+        return "Cancellation failed: you are not registered for this activity.";
     }
 
-    // 清單中顯示的簡短資訊
+    // Display a brief summary in an activity list.
     public void displaySummary(boolean chosen) {
 
-        //[觀念] 用了三元運算子
+        //Concept: ternary operator.
 
         System.out.println(" " + (chosen ? ">" : " ") + " " + 
             activityId + " | " + title
-            + " | 主辦：" + organizer.getName()
-            + " | 剩餘名額：" + getRemainingSeats()
+            + " | Organizer: " + organizer.getName()
+            + " | Remaining seats: " + getRemainingSeats()
         );
     }
 
-    // 單一活動的詳細資訊
+    // Display details for one activity.
     public void displayInfo() {
 
         System.out.println("\n--------------------");
-        System.out.println("活動編號：" + activityId);
-        System.out.println("活動名稱：" + title);
-        System.out.println("主辦社團：" + organizer.getName());
-        System.out.println("時間：" + dateTime);
-        System.out.println("地點：" + location);
-        System.out.println("介紹：" + description);
-        System.out.println("人數上限：" + capacity);
-        System.out.println("已報名人數：" + registeredStudents.size());
-        System.out.println("剩餘名額：" + getRemainingSeats());
+        System.out.println("Activity ID: " + activityId);
+        System.out.println("Activity title: " + title);
+        System.out.println("Organizing club: " + organizer.getName());
+        System.out.println("Date and time: " + dateTime);
+        System.out.println("Location: " + location);
+        System.out.println("Description: " + description);
+        System.out.println("Capacity: " + capacity);
+        System.out.println("Registered students: " + registeredStudents.size());
+        System.out.println("Remaining seats: " + getRemainingSeats());
         System.out.println("--------------------");
     }
 
     public void displayRegisteredStudents() {
 
-        System.out.println("\n【" + title + "－報名名單】");
+        System.out.println("\n[" + title + " - Registered students]");
 
         if (registeredStudents.isEmpty()) {
-            System.out.println("目前沒有人報名。");
+            System.out.println("No students have registered yet.");
             return;
         }
 
         for (Student student : registeredStudents) {
 
             System.out.println(
-                student.getStudentId() + "：" + student.getName()
+                student.getStudentId() + ": " + student.getName()
             );
         }
     }
