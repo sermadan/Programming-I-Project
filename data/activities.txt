@@ -1,4 +1,4 @@
-A001|夜拍工作坊|C01|2026/12/10 18:00|校門口|一起練習夜間攝影。|2
-A002|德語交流之夜|C02|2026/12/12 18:30|綜合院館|透過輕鬆聊天認識新朋友。|3
-A003|攝影入門社課|C01|待公告|待公告|認識相機的基本操作。|5
-A004|人像攝影練習|C01|2026/12/15 18:00|校園廣場|練習人像構圖與光線。|10
+A001|Night Photography Workshop|C01|2026/12/10 18:00|Main Gate|Practice night photography together.|2
+A002|German Language Exchange Night|C02|2026/12/12 18:30|General Building|Meet new friends through casual conversation.|3
+A003|Introduction to Photography|C01|TBA|TBA|Learn basic camera operations.|5
+A004|Portrait Photography Practice|C01|2026/12/15 18:00|Campus Plaza|Practice portrait composition and lighting.|10
